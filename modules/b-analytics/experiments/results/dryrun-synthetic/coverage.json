@@ -1,0 +1,25 @@
+{
+  "by_operation": {
+    "ac:on": {
+      "n": 23,
+      "detected": 16,
+      "recall": 0.696
+    },
+    "dehumidifier:on": {
+      "n": 25,
+      "detected": 18,
+      "recall": 0.72
+    },
+    "window:open": {
+      "n": 11,
+      "detected": 8,
+      "recall": 0.727
+    }
+  },
+  "n_device_ops": 59,
+  "overall_recall": 0.712,
+  "confirmed_none_hours": 42.0,
+  "events_in_confirmed_none": 0,
+  "false_alarms_per_hour": 0.0,
+  "window": "事件開始於操作前 15 分至後 30 分算偵測到"
+}

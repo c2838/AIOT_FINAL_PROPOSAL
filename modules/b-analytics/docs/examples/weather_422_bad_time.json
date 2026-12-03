@@ -1,0 +1,16 @@
+{
+  "request": {
+    "GET": "/api/v1/weather",
+    "params": {
+      "location_id": "臺中市南區",
+      "target_time": "明天下午"
+    }
+  },
+  "status_code": 422,
+  "response": {
+    "error": {
+      "code": "invalid",
+      "message": "target_time 必須是有時區的 ISO 8601 時間。"
+    }
+  }
+}

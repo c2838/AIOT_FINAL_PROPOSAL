@@ -1,0 +1,44 @@
+{
+  "request": {
+    "POST": "/api/v1/advice",
+    "json": {
+      "intent": "outing",
+      "indoor": null,
+      "weather": {
+        "location_id": "臺中市南區",
+        "district": "臺中市南區",
+        "fetched_at": "2026-12-03T22:24:22.943Z",
+        "published_at": null,
+        "valid_from": "2026-11-19T07:00:00.000Z",
+        "valid_to": "2026-11-19T10:00:00.000Z",
+        "temperature_c": 25.0,
+        "relative_humidity_pct": 64.0,
+        "precipitation_probability_pct": 40.0,
+        "source": "中央氣象署 F-D0047-073 鄉鎮天氣預報（未來3天逐3小時）",
+        "status": "ok"
+      },
+      "device_state": null,
+      "preferences": null
+    }
+  },
+  "status_code": 200,
+  "response": {
+    "recommendation": "降雨機率 40%，建議攜帶折傘。",
+    "rule_ids": [
+      "DK-04"
+    ],
+    "evidence": [
+      {
+        "source": "B 規則 DK-04（rules/1.1.0）",
+        "detail": "目的地／時段可能降雨；門檻 pop_pct=30、pop_pct_high=70；依據：中央氣象署鄉鎮預報 3 小時降雨機率 [9][10]；門檻為團隊預設。",
+        "at": null,
+        "until": null
+      }
+    ],
+    "limitations": [
+      "降雨機率是預報，不等於實際會下雨；鄉鎮預報代表點為區公所，與實際位置可能不同。"
+    ],
+    "status": "ok",
+    "rule_version": "rules/1.1.0"
+  }
+}
