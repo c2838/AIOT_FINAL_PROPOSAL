@@ -1,0 +1,401 @@
+{
+  "tag": "day1-20261202",
+  "source": "tests/fixtures/measurements-day1-20261201T185639Z.csv",
+  "room_id": "room-01",
+  "quality": {
+    "total": 2880,
+    "valid": 2880,
+    "flags": {
+      "ok": 2880
+    },
+    "duplicates": 0,
+    "conflicts": [],
+    "n_conflicts": 0,
+    "gaps": [],
+    "first_at": "2026-12-01T18:56:39.591Z",
+    "last_at": "2026-12-02T18:56:34.950Z",
+    "median_interval_s": 30.007
+  },
+  "hours": 24.0,
+  "expected_rows_at_30s": 2880,
+  "temperature": {
+    "min": 26.43,
+    "max": 27.9
+  },
+  "humidity": {
+    "min": 52.34,
+    "max": 61.81
+  },
+  "noise_step_std": {
+    "temperature_c": 0.02,
+    "relative_humidity_pct": 0.139
+  },
+  "abs_step_change": {
+    "temperature_c": {
+      "p50": 0.01,
+      "p90": 0.03,
+      "p99": 0.05,
+      "p100": 0.09
+    },
+    "relative_humidity_pct": {
+      "p50": 0.04,
+      "p90": 0.18,
+      "p99": 0.59,
+      "p100": 1.47
+    }
+  },
+  "abs_change_10min": {
+    "temperature_c": {
+      "p50": 0.04,
+      "p90": 0.12,
+      "p99": 0.24,
+      "p100": 0.31
+    },
+    "relative_humidity_pct": {
+      "p50": 0.15,
+      "p90": 0.66,
+      "p99": 1.24,
+      "p100": 1.96
+    }
+  },
+  "abs_change_30min": {
+    "temperature_c": {
+      "p50": 0.09,
+      "p90": 0.27,
+      "p99": 0.55,
+      "p100": 0.68
+    },
+    "relative_humidity_pct": {
+      "p50": 0.38,
+      "p90": 1.36,
+      "p99": 2.73,
+      "p100": 3.46
+    }
+  },
+  "received_minus_measured_s": {
+    "median": -0.455,
+    "min": -1.017,
+    "max": 0.242
+  },
+  "event_config": {
+    "version": "cfg-2026w5-default",
+    "max_gap_min": 2.0,
+    "slope_window_min": 10.0,
+    "temp_slope_thr": 0.05,
+    "rh_slope_thr": 0.25,
+    "min_duration_min": 5.0,
+    "min_delta_temp": 0.8,
+    "min_delta_rh": 3.0,
+    "merge_gap_min": 20.0
+  },
+  "sensitivity": [
+    {
+      "scale": 0.3,
+      "temp_delta_thr": 0.24,
+      "rh_delta_thr": 0.9,
+      "n_events": 7,
+      "events_per_day": 7.0,
+      "events": [
+        {
+          "start_taipei": "12/02 02:58",
+          "dT": -0.27,
+          "dRH": 0.71
+        },
+        {
+          "start_taipei": "12/02 10:18",
+          "dT": 0.25,
+          "dRH": -0.46
+        },
+        {
+          "start_taipei": "12/02 11:07",
+          "dT": 0.08,
+          "dRH": -0.97
+        },
+        {
+          "start_taipei": "12/02 13:46",
+          "dT": 0.25,
+          "dRH": 0.07
+        },
+        {
+          "start_taipei": "12/02 15:35",
+          "dT": 0.07,
+          "dRH": -0.97
+        },
+        {
+          "start_taipei": "12/02 19:20",
+          "dT": -0.21,
+          "dRH": 1.19
+        },
+        {
+          "start_taipei": "12/03 02:13",
+          "dT": -0.27,
+          "dRH": -0.55
+        }
+      ]
+    },
+    {
+      "scale": 0.4,
+      "temp_delta_thr": 0.32,
+      "rh_delta_thr": 1.2,
+      "n_events": 4,
+      "events_per_day": 4.0,
+      "events": [
+        {
+          "start_taipei": "12/02 03:04",
+          "dT": -0.33,
+          "dRH": 0.36
+        },
+        {
+          "start_taipei": "12/02 13:47",
+          "dT": 0.33,
+          "dRH": -0.19
+        },
+        {
+          "start_taipei": "12/02 16:16",
+          "dT": 0.12,
+          "dRH": 1.47
+        },
+        {
+          "start_taipei": "12/02 19:21",
+          "dT": -0.19,
+          "dRH": 1.22
+        }
+      ]
+    },
+    {
+      "scale": 0.5,
+      "temp_delta_thr": 0.4,
+      "rh_delta_thr": 1.5,
+      "n_events": 0,
+      "events_per_day": 0.0,
+      "events": []
+    },
+    {
+      "scale": 0.6,
+      "temp_delta_thr": 0.48,
+      "rh_delta_thr": 1.8,
+      "n_events": 0,
+      "events_per_day": 0.0,
+      "events": []
+    },
+    {
+      "scale": 0.8,
+      "temp_delta_thr": 0.64,
+      "rh_delta_thr": 2.4,
+      "n_events": 0,
+      "events_per_day": 0.0,
+      "events": []
+    },
+    {
+      "scale": 1.0,
+      "temp_delta_thr": 0.8,
+      "rh_delta_thr": 3.0,
+      "n_events": 0,
+      "events_per_day": 0.0,
+      "events": []
+    }
+  ],
+  "hourly": [
+    {
+      "hour": "12/02 02",
+      "n": 7,
+      "t_min": 27.81,
+      "t_max": 27.86,
+      "rh_min": 57.8,
+      "rh_max": 58.09
+    },
+    {
+      "hour": "12/02 03",
+      "n": 120,
+      "t_min": 26.92,
+      "t_max": 27.88,
+      "rh_min": 57.81,
+      "rh_max": 59.47
+    },
+    {
+      "hour": "12/02 04",
+      "n": 120,
+      "t_min": 26.67,
+      "t_max": 26.93,
+      "rh_min": 59.03,
+      "rh_max": 59.33
+    },
+    {
+      "hour": "12/02 05",
+      "n": 120,
+      "t_min": 26.55,
+      "t_max": 26.73,
+      "rh_min": 58.72,
+      "rh_max": 59.03
+    },
+    {
+      "hour": "12/02 06",
+      "n": 120,
+      "t_min": 26.5,
+      "t_max": 26.61,
+      "rh_min": 58.47,
+      "rh_max": 58.79
+    },
+    {
+      "hour": "12/02 07",
+      "n": 120,
+      "t_min": 26.44,
+      "t_max": 26.54,
+      "rh_min": 58.25,
+      "rh_max": 58.54
+    },
+    {
+      "hour": "12/02 08",
+      "n": 120,
+      "t_min": 26.45,
+      "t_max": 26.52,
+      "rh_min": 58.08,
+      "rh_max": 58.33
+    },
+    {
+      "hour": "12/02 09",
+      "n": 120,
+      "t_min": 26.43,
+      "t_max": 26.65,
+      "rh_min": 58.1,
+      "rh_max": 59.81
+    },
+    {
+      "hour": "12/02 10",
+      "n": 120,
+      "t_min": 26.55,
+      "t_max": 27.13,
+      "rh_min": 58.45,
+      "rh_max": 59.79
+    },
+    {
+      "hour": "12/02 11",
+      "n": 120,
+      "t_min": 27.12,
+      "t_max": 27.42,
+      "rh_min": 55.96,
+      "rh_max": 58.66
+    },
+    {
+      "hour": "12/02 12",
+      "n": 120,
+      "t_min": 26.79,
+      "t_max": 27.38,
+      "rh_min": 55.96,
+      "rh_max": 56.94
+    },
+    {
+      "hour": "12/02 13",
+      "n": 120,
+      "t_min": 26.67,
+      "t_max": 27.1,
+      "rh_min": 56.61,
+      "rh_max": 58.35
+    },
+    {
+      "hour": "12/02 14",
+      "n": 120,
+      "t_min": 27.07,
+      "t_max": 27.32,
+      "rh_min": 54.48,
+      "rh_max": 58.02
+    },
+    {
+      "hour": "12/02 15",
+      "n": 120,
+      "t_min": 27.29,
+      "t_max": 27.64,
+      "rh_min": 52.34,
+      "rh_max": 55.27
+    },
+    {
+      "hour": "12/02 16",
+      "n": 120,
+      "t_min": 27.62,
+      "t_max": 27.86,
+      "rh_min": 53.23,
+      "rh_max": 57.76
+    },
+    {
+      "hour": "12/02 17",
+      "n": 120,
+      "t_min": 27.68,
+      "t_max": 27.9,
+      "rh_min": 57.35,
+      "rh_max": 58.82
+    },
+    {
+      "hour": "12/02 18",
+      "n": 120,
+      "t_min": 27.47,
+      "t_max": 27.73,
+      "rh_min": 58.31,
+      "rh_max": 59.19
+    },
+    {
+      "hour": "12/02 19",
+      "n": 120,
+      "t_min": 27.23,
+      "t_max": 27.5,
+      "rh_min": 58.82,
+      "rh_max": 61.1
+    },
+    {
+      "hour": "12/02 20",
+      "n": 120,
+      "t_min": 27.08,
+      "t_max": 27.29,
+      "rh_min": 60.7,
+      "rh_max": 61.39
+    },
+    {
+      "hour": "12/02 21",
+      "n": 120,
+      "t_min": 27.07,
+      "t_max": 27.3,
+      "rh_min": 60.94,
+      "rh_max": 61.54
+    },
+    {
+      "hour": "12/02 22",
+      "n": 119,
+      "t_min": 27.18,
+      "t_max": 27.32,
+      "rh_min": 60.85,
+      "rh_max": 61.31
+    },
+    {
+      "hour": "12/02 23",
+      "n": 120,
+      "t_min": 27.14,
+      "t_max": 27.23,
+      "rh_min": 60.93,
+      "rh_max": 61.65
+    },
+    {
+      "hour": "12/03 00",
+      "n": 120,
+      "t_min": 27.18,
+      "t_max": 27.46,
+      "rh_min": 59.34,
+      "rh_max": 61.81
+    },
+    {
+      "hour": "12/03 01",
+      "n": 120,
+      "t_min": 27.22,
+      "t_max": 27.47,
+      "rh_min": 57.67,
+      "rh_max": 59.8
+    },
+    {
+      "hour": "12/03 02",
+      "n": 114,
+      "t_min": 26.84,
+      "t_max": 27.35,
+      "rh_min": 56.16,
+      "rh_max": 58.37
+    }
+  ],
+  "n_op_logs": 0
+}

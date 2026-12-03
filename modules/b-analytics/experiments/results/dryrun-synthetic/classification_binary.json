@@ -1,0 +1,75 @@
+{
+  "task": "binary",
+  "eval_version": "eval/2.0.0",
+  "fixed_rule_version": "fixed-rule/1.0.0",
+  "n_events": 46,
+  "n_labeled": 42,
+  "excluded_by_label": {
+    "unknown": 4
+  },
+  "split": {
+    "method": "time_by_event_start",
+    "test_frac": 0.3,
+    "cutoff_start_at": "2026-12-12T00:56:30.000Z",
+    "n_train": 29,
+    "n_test": 13,
+    "train_class_dist": {
+      "0": 4,
+      "1": 25
+    },
+    "test_class_dist": {
+      "0": 3,
+      "1": 10
+    }
+  },
+  "features": [
+    "temperature_delta_c",
+    "relative_humidity_delta_pct_points",
+    "temperature_slope_c_per_min",
+    "relative_humidity_slope_pct_points_per_min",
+    "dew_point_delta_c",
+    "start_temperature_c",
+    "start_relative_humidity_pct",
+    "minutes_to_detection",
+    "hour_of_day_taipei"
+  ],
+  "fixed_rule": {
+    "labels": [
+      "0",
+      "1"
+    ],
+    "per_class": {
+      "0": {
+        "precision": 0.3,
+        "recall": 1.0,
+        "f1": 0.462,
+        "support": 3
+      },
+      "1": {
+        "precision": 1.0,
+        "recall": 0.3,
+        "f1": 0.462,
+        "support": 10
+      }
+    },
+    "macro_f1": 0.462,
+    "accuracy": 0.462,
+    "confusion_matrix": [
+      [
+        3,
+        0
+      ],
+      [
+        7,
+        3
+      ]
+    ],
+    "n": 13,
+    "note": "列=真實、欄=預測；macro-F1 只平均測試集中有樣本的類別"
+  },
+  "decision_tree": null,
+  "selected": "fixed_rule",
+  "limitations": [
+    "樣本不足，不訓練決策樹，維持規則版：訓練集 0 只有 4 筆"
+  ]
+}

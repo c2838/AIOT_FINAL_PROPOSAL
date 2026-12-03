@@ -1,0 +1,16 @@
+{
+  "request": {
+    "GET": "/api/v1/weather",
+    "params": {
+      "location_id": "臺中市南區",
+      "target_time": "2027-01-01T00:00:00.000Z"
+    }
+  },
+  "status_code": 404,
+  "response": {
+    "error": {
+      "code": "missing",
+      "message": "目標時間不在預報涵蓋範圍內（約未來 3 天）。"
+    }
+  }
+}
