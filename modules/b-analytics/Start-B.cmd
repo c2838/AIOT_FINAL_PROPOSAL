@@ -1,6 +1,9 @@
 @echo off
 rem B 服務（氣象、分析與評估）：第一次執行會建立虛擬環境並安裝套件
 cd /d "%~dp0"
+rem 中文 Windows（cp950）下：讓畫面正常顯示中文，並讓 pip／Python 用 UTF-8 讀 requirements.txt 與 .env
+chcp 65001 >nul
+set PYTHONUTF8=1
 if not exist .venv\Scripts\python.exe (python -m venv .venv || goto :err)
 .venv\Scripts\python.exe -m pip install -q -r requirements.txt || goto :err
 if not exist .env copy .env.example .env >nul
