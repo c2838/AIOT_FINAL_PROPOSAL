@@ -1,4 +1,3 @@
-import json
 import urllib.error
 from datetime import timedelta
 
@@ -32,24 +31,6 @@ def test_store_versions_and_stable_id(tmp_path):
     assert e["features"] == ongoing[0]["event"]["features"]            # features 不改
     assert [v["event_version"] for v in st.versions(eid)] == [1, 2]
     assert st.list("room-01")[0]["event_id"] == eid
-
-
-def test_sync_to_a(tmp_path, monkeypatch):
-    st = EventStore(tmp_path / "e.db")
-    st.upsert(detect(series(120, ac_drop), "room-01")["events"])
-    calls = []
-
-    class R:
-        def __enter__(self): return self
-        def __exit__(self, *a): pass
-
-    def ok(req, timeout):
-        calls.append((req.get_method(), req.full_url, json.loads(req.data)))
-        return R()
-    monkeypatch.setattr("urllib.request.urlopen", ok)
-    assert st.sync_to_a("http://a.local/api/events/{id}") == {"synced": 1, "failed": 0}
-    assert calls[0][0] == "PUT" and calls[0][2]["event_version"] == 1
-    assert st.sync_to_a("http://a.local/api/events/{id}") == {"synced": 0, "failed": 0}
 
 
 # ---- 預報 ---------------------------------------------------------------------

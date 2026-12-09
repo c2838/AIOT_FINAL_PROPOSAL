@@ -1,0 +1,121 @@
+{
+  "purpose": "B→A 事件同步聯測樣本：每個檔案是 B 對 PUT /api/events/{event_id} 送出的一個版本",
+  "source": {
+    "files": [
+      "measurements-20261201T185639Z-5d.csv"
+    ],
+    "rows": 14389,
+    "room_id": "room-01",
+    "first_measured_at": "2026-12-01T18:56:39.591Z",
+    "last_measured_at": "2026-12-06T18:56:19.525Z",
+    "sha256": {
+      "measurements-20261201T185639Z-5d.csv": "019ed176a8bae14e9d5b40b80a707b72b5156a4a7901d240207a0757983c58d3"
+    }
+  },
+  "replay": {
+    "step_s": 60,
+    "lookback_h": 6.0,
+    "detector_version": "events/2.0.0",
+    "config": {
+      "version": "cfg-2026w5-default",
+      "max_gap_min": 2.0,
+      "slope_window_min": 10.0,
+      "temp_slope_thr": 0.05,
+      "rh_slope_thr": 0.25,
+      "min_duration_min": 5.0,
+      "min_delta_temp": 0.8,
+      "min_delta_rh": 3.0,
+      "merge_gap_min": 20.0
+    }
+  },
+  "events": [
+    {
+      "event_id": "evt-room-01-20261203T164528Z",
+      "start_at": "2026-12-03T16:45:28.217Z",
+      "latest_version": 2,
+      "versions": [
+        {
+          "event_version": 1,
+          "end_at": null,
+          "quality_flag": "ok",
+          "produced_at_replay_now": "2026-12-03T16:59:39.591Z"
+        },
+        {
+          "event_version": 2,
+          "end_at": "2026-12-03T17:12:28.659Z",
+          "quality_flag": "ok",
+          "produced_at_replay_now": "2026-12-03T17:12:39.591Z"
+        }
+      ]
+    },
+    {
+      "event_id": "evt-room-01-20261203T175359Z",
+      "start_at": "2026-12-03T17:53:59.335Z",
+      "latest_version": 4,
+      "versions": [
+        {
+          "event_version": 1,
+          "end_at": null,
+          "quality_flag": "ok",
+          "produced_at_replay_now": "2026-12-03T18:07:39.591Z"
+        },
+        {
+          "event_version": 2,
+          "end_at": "2026-12-03T18:13:59.662Z",
+          "quality_flag": "ok",
+          "produced_at_replay_now": "2026-12-03T18:13:39.591Z"
+        },
+        {
+          "event_version": 3,
+          "end_at": null,
+          "quality_flag": "ok",
+          "produced_at_replay_now": "2026-12-03T18:26:39.591Z"
+        },
+        {
+          "event_version": 4,
+          "end_at": "2026-12-03T18:31:29.887Z",
+          "quality_flag": "ok",
+          "produced_at_replay_now": "2026-12-03T18:31:39.591Z"
+        }
+      ]
+    },
+    {
+      "event_id": "evt-room-01-20261204T024608Z",
+      "start_at": "2026-12-04T02:46:08.814Z",
+      "latest_version": 2,
+      "versions": [
+        {
+          "event_version": 1,
+          "end_at": null,
+          "quality_flag": "ok",
+          "produced_at_replay_now": "2026-12-04T03:00:39.591Z"
+        },
+        {
+          "event_version": 2,
+          "end_at": "2026-12-04T03:03:39.085Z",
+          "quality_flag": "ok",
+          "produced_at_replay_now": "2026-12-04T03:03:39.591Z"
+        }
+      ]
+    },
+    {
+      "event_id": "evt-room-01-20261205T073610Z",
+      "start_at": "2026-12-05T07:36:10.970Z",
+      "latest_version": 2,
+      "versions": [
+        {
+          "event_version": 1,
+          "end_at": null,
+          "quality_flag": "ok",
+          "produced_at_replay_now": "2026-12-05T07:50:39.591Z"
+        },
+        {
+          "event_version": 2,
+          "end_at": "2026-12-05T07:56:11.370Z",
+          "quality_flag": "ok",
+          "produced_at_replay_now": "2026-12-05T07:56:39.591Z"
+        }
+      ]
+    }
+  ]
+}

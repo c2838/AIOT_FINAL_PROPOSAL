@@ -1,0 +1,23 @@
+{
+  "event_id": "evt-room-01-20261205T073610Z",
+  "room_id": "room-01",
+  "start_at": "2026-12-05T07:36:10.970Z",
+  "end_at": null,
+  "detected_at": "2026-12-05T07:50:41.264Z",
+  "features": {
+    "feature_version": "b-features/1",
+    "detector_version": "events/2.0.0",
+    "config_version": "cfg-2026w5-default",
+    "temperature_delta_c": -0.93,
+    "relative_humidity_delta_pct_points": 0.7,
+    "temperature_slope_c_per_min": -0.1046,
+    "relative_humidity_slope_pct_points_per_min": 0.1481,
+    "dew_point_delta_c": -0.67,
+    "start_temperature_c": 28.49,
+    "start_relative_humidity_pct": 56.95,
+    "minutes_to_detection": 14.5,
+    "hour_of_day_taipei": 15
+  },
+  "quality_flag": "ok",
+  "event_version": 1
+}

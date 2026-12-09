@@ -36,6 +36,7 @@ class Settings:
     event_lookback_h: float = 6.0
     event_sink: str = "b_store"           # b_store（只存 B）或 a_api（另外 PUT 到 A）
     a_event_put_url: str = ""             # 例：http://127.0.0.1:8001/api/events/{id}
+    b_internal_token: str = ""            # 選填；設定後 /internal/* 需帶 X-B-Internal-Token
     # 預報
     weather_cache_min: int = 30
     weather_max_age_min: int = 360

@@ -29,7 +29,8 @@ B 跑在 A（高群軒）的電腦上，負責三件事：
 | `A_CSV_PATH` | 單一 CSV 或資料夾 |
 | `ROOM_IDS` | 例如 `room-01` |
 | `EVENT_POLL_S`、`EVENT_LOOKBACK_H` | 背景判定間隔（秒，0 為關閉）與往回看的時數 |
-| `EVENT_SINK`、`A_EVENT_PUT_URL` | 事件要不要另外 PUT 給 A 保存（見 `docs/INTEGRATION_B.md`） |
+| `EVENT_SINK`、`A_EVENT_PUT_URL` | 事件要不要逐版 PUT 給 A 保存（見 `docs/B_TO_A_EVENT_SYNC.md`） |
+| `B_INTERNAL_TOKEN` | 選填；設定後 `/internal/*` 需帶 `X-B-Internal-Token` |
 
 C 的後端如果在另一台電腦，啟動前設定 `set B_HOST=0.0.0.0`，並在 Windows 防火牆開放 8100 埠（只限區網）。
 
@@ -58,7 +59,10 @@ B_EVENT_PATH=/api/v1/events/{id}
 | GET `/api/v1/events/{id}` | | `Event`，查不到回 404 | `event_one.json` |
 | GET `/api/v1/events/{id}/versions` | | 該事件的所有版本 | `event_versions.json` |
 | POST `/api/v1/events/detect` | 選填 `at`（以指定時間為現在，回放展示用） | 本次判定結果 | |
-| GET `/api/v1/health` | | 版本、來源設定、背景判定狀態、警告 | |
+| GET `/api/v1/health` | | 版本、來源設定、背景判定狀態、事件同步摘要 | |
+| POST `/internal/events/resync` | 選填 `wait=true` | 202；A 恢復後通知 B 立即逐版補送 | |
+| GET `/internal/events/sync` | 選填 `limit` | 同步進度：待送版本、錯誤、衝突、最近嘗試 | |
+| POST `/internal/events/{id}/sync/resume` | | 人工處理 409 衝突後解除暫停 | |
 
 錯誤格式和 C 相同：`{"error": {"code": "missing", "message": "…"}}`。404＝查無行政區或時段超出範圍，422＝輸入格式錯誤，502＝氣象署失敗，503＝沒有設定金鑰。
 
@@ -89,11 +93,15 @@ C 的 PR 合併進同一個 repo 後，`tests/test_c_integration.py` 會自動�
 | `b_analytics/sources.py` | A 的三種量測來源 |
 | `b_analytics/quality.py` | 去重、品質旗標、缺口切段、近期趨勢 |
 | `b_analytics/events.py` | 事件判定（A v1 格式） |
-| `b_analytics/event_store.py` | 事件保存、沿用 ID、版本、同步給 A |
+| `b_analytics/event_store.py` | 事件保存、沿用 ID、版本、同步進度 |
+| `b_analytics/event_sync.py` | 逐版 PUT 給 A、補送入口共用的執行器 |
+| `tests/a_event_stub.py` | 依確認稿實作的 A 事件端點參考樁（測試用） |
+| `scripts/make_sync_samples.py` | 以實測量測回放，輸出 B→A 聯測樣本到 `docs/examples/sync/` |
 | `b_analytics/forecast.py` | 氣象署預報 → `Weather`，縣市快取與快照 |
 | `b_analytics/rules.py` | DK-01～DK-06 → `Advice` |
 | `b_analytics/labels.py` | A v1 回饋與操作日誌 → 事件標籤 |
 | `b_analytics/service.py` | HTTP 服務與背景判定 |
 | `experiments/` | 評估、剖析、合成資料 |
 | `docs/INTEGRATION_B.md` | 和 A、C 的交接細節與待決事項 |
+| `docs/B_TO_A_EVENT_SYNC.md` | B 對《B 到 A 候選事件同步契約確認稿》的回覆與聯測步驟 |
 | `docs/DESIGN_B_section.md` | DESIGN.md 的 B 段更新稿 |
