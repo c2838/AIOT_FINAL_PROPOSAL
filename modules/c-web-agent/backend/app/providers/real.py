@@ -58,7 +58,7 @@ class RealProvider:
         return self.call("B_ADVICE_PATH", Advice, method="POST", body=body)
 
     def events(self, room_id):
-        return self.call("B_EVENTS_PATH", list[Event], params={"room_id": room_id})
+        return self.call("B_EVENTS_PATH", list[Event], params={"room_id": room_id, "since_hours": 336})
 
     def event(self, event_id):
         return self.call("B_EVENT_PATH", Event, item=event_id)
