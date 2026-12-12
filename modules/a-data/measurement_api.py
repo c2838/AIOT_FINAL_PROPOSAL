@@ -8,6 +8,9 @@ from typing import Annotated, Literal
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel
 
+from event_api import create_event_router
+from feedback_api import create_feedback_router
+
 
 ROOM_ID = Annotated[str, Query(min_length=1)]
 STALE_AFTER = timedelta(seconds=120)
@@ -67,6 +70,15 @@ def create_app() -> FastAPI:
         raise RuntimeError("A_MEASUREMENTS_DB must point to an existing SQLite file")
     db_path = Path(db_file).resolve()
     app = FastAPI(title="A Measurement API")
+
+    event_file = os.environ.get("A_EVENTS_DB")
+    if event_file:
+        event_path = Path(event_file).resolve()
+        # 事件使用獨立的 SQLite，避免將事件資料表寫入量測採集庫。
+        if event_path == db_path or (event_path.exists() and event_path.samefile(db_path)):
+            raise RuntimeError("A_EVENTS_DB 必須使用與量測不同的 SQLite 檔案")
+        app.include_router(create_event_router(event_path))
+        app.include_router(create_feedback_router(event_path))
 
     @app.get("/api/measurements/latest")
     def latest(room_id: ROOM_ID) -> Measurement | None:
