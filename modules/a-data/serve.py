@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 
 import uvicorn
 
-from measurement_api import create_app
+from app import create_app
 
 
 log = logging.getLogger("uvicorn.error")
@@ -74,7 +74,11 @@ def main():
 
     # 先完成事件 SQLite 初始化，再交給 Uvicorn 開始監聽。
     config = uvicorn.Config(create_app(), host=args.host, port=args.port)
-    EventServer(config, resync_url, os.environ.get("B_INTERNAL_TOKEN")).run()
+    try:
+        EventServer(config, resync_url, os.environ.get("B_INTERNAL_TOKEN")).run()
+    except KeyboardInterrupt:
+        # Uvicorn 完成關閉後會重新傳遞 Ctrl+C，在程式入口處結束執行。
+        pass
 
 
 if __name__ == "__main__":

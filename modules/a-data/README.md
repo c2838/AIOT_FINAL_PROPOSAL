@@ -9,7 +9,7 @@ $venv = Join-Path $env:TEMP 'aiot-a-data-venv'
 py -3.12 -m venv "$venv"
 & "$venv\Scripts\python.exe" -m pip install -r '.\modules\a-data\requirements.txt'
 $env:A_MEASUREMENTS_DB = 'C:\Users\c2838\aiot-collector\measurements.sqlite3'
-& "$venv\Scripts\python.exe" -m uvicorn 'measurement_api:create_app' --factory --app-dir '.\modules\a-data' --host 127.0.0.1 --port 8001
+& "$venv\Scripts\python.exe" -m uvicorn 'app:create_app' --factory --app-dir '.\modules\a-data' --host 127.0.0.1 --port 8001
 ```
 
 - `venv` 建立獨立 Python 環境，`pip install -r` 讀取依賴清單。C 聯測遇到 FastAPI 與 OpenTelemetry API 的相容性問題，A 的依賴先採用已驗證的 OpenTelemetry API `1.45.3`。
