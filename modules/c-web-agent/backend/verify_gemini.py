@@ -51,10 +51,9 @@ def diagnose(settings, *, functions_only=False):
     from time import perf_counter
     from unittest.mock import patch
     import httpx
-    from app.config import ROOT
-    from app.main import create_app
+    import os
 
-    model = "gemini-3.5-flash-lite"
+    model = settings.gemini_model
     options = types.HttpOptions(timeout=60_000, retry_options=types.HttpRetryOptions(attempts=1))
     send = httpx.Client.send
 
@@ -75,10 +74,8 @@ def diagnose(settings, *, functions_only=False):
         finally:
             print(f"{operation} HTTP={status} 耗時={perf_counter()-start:.3f}s", flush=True)
 
-    # Both patches are confined to this single-process diagnostic, including its API handler.
-    with patch.object(httpx.Client, "send", timed_send), patch(
-        "app.agent.gemini.client_options", return_value=options
-    ):
+    # The API handler uses the same timeout and retry settings as the website.
+    with patch.object(httpx.Client, "send", timed_send):
         if not functions_only:
             with genai.Client(api_key=settings.gemini_api_key.get_secret_value(), http_options=options) as client:
                 available = False
@@ -94,7 +91,8 @@ def diagnose(settings, *, functions_only=False):
                     raise SystemExit("模型回傳空文字，停止工具測試。")
                 print("文字生成 PASS", model)
 
-        with TemporaryDirectory() as tmp:
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, MOCK_DB=str(Path(tmp)/"import.sqlite")):
+            from app.main import create_app
             config = settings.model_copy(update={"gemini_model": model, "mock_db": Path(tmp)/"verify.db"})
             print("FastAPI Live Function Calling", model)
             with TestClient(create_app(config)) as api:
@@ -104,31 +102,7 @@ def diagnose(settings, *, functions_only=False):
                     return response.json()
                 verify_cases(chat)
 
-    if functions_only:
-        return
-
-    # Only change the model after every live scenario has passed.
-    import re
-    env_file = ROOT / ".env"
-    with env_file.open("r", encoding="utf-8-sig", newline="") as stream:
-        original = stream.read()
-    updated, count = re.subn(r"(?m)^[ \t]*GEMINI_MODEL[ \t]*=[^\r\n]*", "GEMINI_MODEL=" + model, original)
-    if not count:
-        updated = original.rstrip("\r\n") + "\r\nGEMINI_MODEL=" + model + "\r\n"
-    if updated != original:
-        import os
-        from tempfile import NamedTemporaryFile
-        with NamedTemporaryFile(dir=ROOT, prefix=".env.", suffix=".tmp", delete=False,
-                                mode="w", encoding="utf-8", newline="") as tmp_file:
-            temp_path = Path(tmp_file.name)
-            try:
-                tmp_file.write(updated)
-                tmp_file.close()
-                os.replace(temp_path, env_file)
-            finally:
-                temp_path.unlink(missing_ok=True)
-    print("三種情境 PASS，.env 建議模型為", model)
-
+    print("Mock + Gemini 驗收完成，模型", model)
 
 
 def main():

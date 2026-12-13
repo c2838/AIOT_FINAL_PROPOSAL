@@ -32,9 +32,17 @@ class Agent:
                 result = run.finish(intent)
                 run.traces[:0] = previous_traces
         else:
+            if self.cfg.agent_mode == "gemini":
+                error = "Gemini 未啟用：缺少 API 金鑰，使用模板。"
             result = run.finish(intent)
+        if self.cfg.data_mode == "real" and self.cfg.source_profile != "unspecified":
+            result = result.model_copy(update={"limitations": [
+                self.cfg.source_label + "，僅供演示，非即時觀測。", *result.limitations]})
+            run.evidence = [e.model_copy(update={"source": self.cfg.source_label + " · " + e.source})
+                            for e in run.evidence]
         self.sessions.remember(key, {"question":req.message, "answer":result.recommendation[:600],
-            "intent":intent, "location":q.location_id, "target":q.target_time})
+            "intent":intent, "location":q.location_id, "target":q.target_time,
+            "location_filter":req.location_id, "time_filter":req.target_time})
         msg = ChatResult(intent=intent, status=result.status, answer=result.recommendation, evidence=run.evidence,
             tools_used=run.traces, limitations=result.limitations, rule_ids=result.rule_ids, rule_version=result.rule_version,
             agent_mode=mode, data_mode=self.cfg.data_mode, agent_error=error, latency_ms=round((monotonic()-start)*1000))

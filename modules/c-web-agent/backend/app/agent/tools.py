@@ -42,7 +42,7 @@ class ToolRun:
         prefix = "模擬資料 · " if self.cfg.data_mode == "mock" else ""
         if name == "get_indoor_readings":
             item = reading(self.p, self.cfg, self.q)
-            self.evidence.append(indoor_evidence(item, prefix))
+            self.evidence.append(indoor_evidence(item, prefix + ("已過期 · " if item.is_stale else "")))
             return item
         if name == "get_weather_forecast":
             w = forecast(self.p, self.q, self.cfg)
@@ -66,7 +66,7 @@ class ToolRun:
                 if e.room_id != self.q.room_id:
                     raise Problem("invalid", "候選事件的房間不符。")
                 replies = self.p.feedback_list(e.event_id)
-                if not replies or any(f.status == "pending" for f in replies):
+                if not replies or any(f.status in ("pending", "expired") for f in replies):
                     items.append(e)
                     self.evidence.append(Evidence(source=prefix+e.event_id, detail=f"候選事件，第 {e.event_version} 版。", at=e.detected_at))
             return items
@@ -95,7 +95,7 @@ class ToolRun:
                 raise Problem("clarify", f"想查哪個{fields}？可以填寫查詢條件，或直接回覆我。", 422)
             if intent == "events":
                 items = self.call("get_pending_events")
-                answer = f"目前有 {len(items)} 筆待詢問的候選事件。請到事件回饋確認是否操作設備。"
+                answer = f"目前有 {len(items)} 筆待回饋的候選事件。請到事件回饋確認是否操作設備。"
             elif intent == "state":
                 self.call("get_confirmed_device_state")
                 answer = next(e.detail for e in self.evidence if e.source.endswith("操作日誌"))
