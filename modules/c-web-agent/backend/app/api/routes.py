@@ -6,6 +6,11 @@ from app.providers.interfaces import Problem
 from app.services.queries import forecast, reading
 
 
+class ServiceStatus(SystemStatus):
+    source_label: str
+    events_since_hours: float | None
+
+
 def routes(rt):
     router = APIRouter(prefix="/api", responses={n:{"model":ErrorEnvelope} for n in (404, 409, 422, 502, 503)})
     p = rt.provider
@@ -15,8 +20,10 @@ def routes(rt):
         return Health()
 
     @router.get("/system/status")
-    def status() -> SystemStatus:
-        return SystemStatus(data_mode=rt.cfg.data_mode, agent_mode=rt.cfg.active_agent,
+    def status() -> ServiceStatus:
+        return ServiceStatus(source_label=rt.cfg.source_label,
+            events_since_hours=rt.cfg.b_events_since_hours if rt.cfg.data_mode == "real" else None,
+            data_mode=rt.cfg.data_mode, agent_mode=rt.cfg.active_agent,
             model=rt.cfg.gemini_model if rt.cfg.active_agent == "gemini" else None)
 
     @router.post("/chat")
@@ -37,7 +44,10 @@ def routes(rt):
 
     @router.get("/weather/forecast")
     def weather(location_id: Id, target_time: Time, scenario: Scenario = "normal") -> Weather:
-        return forecast(p, Query(location_id=location_id, target_time=target_time, scenario=scenario), rt.cfg)
+        result = forecast(p, Query(location_id=location_id, target_time=target_time, scenario=scenario), rt.cfg)
+        if rt.cfg.data_mode == "real" and rt.cfg.source_profile != "unspecified":
+            return result.model_copy(update={"source": (rt.cfg.source_label + " · " + result.source)[:100]})
+        return result
 
     @router.get("/events")
     def events(room_id: Id) -> list[Event]:

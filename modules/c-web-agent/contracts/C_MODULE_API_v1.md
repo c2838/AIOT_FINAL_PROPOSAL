@@ -1,6 +1,6 @@
 # C 模組 REST 與交接契約 v1
 
-規格範圍為 C 對 Web 的 /api，以及 C 所需的資料提供者輸入／輸出。A 的欄位依 docs 中原有的《室內感測與回饋資料格式 v1》。B 的 HTTP 路徑、地區代碼、規則命名、事件 features 及下述 B DTO 均為 **provisional，待 B 確認**。具型別、可展開的完整 JSON Schema 由啟動中的 FastAPI /openapi.json 提供。
+規格範圍為 C 對 Web 的 /api，以及 C 所需的資料提供者輸入／輸出。已比對 integration/demo 1aa12f1 的 A/B 路由與型別，成功回應直接使用物件或清單，沒有 data 包裝。具型別、可展開的完整 JSON Schema 由啟動中的 FastAPI /openapi.json 提供。
 
 後端時間輸出固定為 UTC 毫秒 Z，時間輸入須有時區。介面以臺灣時間呈現。ID 是非空字串，溫度 °C、濕度 %、濕度變化為百分點。缺值保留 null。所有正式 REST 回應提供 X-Data-Mode: mock 或 real。
 
@@ -20,9 +20,28 @@
 | PUT /api/feedback/{feedback_id} | Reply | 200 最新 Feedback；版本衝突 409 |
 | GET /api/feedback/{feedback_id}/history | 路徑 ID | Feedback[]，依版本由小到大 |
 
+### 整合設定
+
+FastAPI 的 /api/system/status 另含 source_label 及 events_since_hours（null 表示未覆寫）。單題來源以 ChatResult 為準。Real 只表示 HTTP，合成或回放時 evidence 與 limitations 會附來源說明。API 仍接受同一事件的多筆歷史詢問。Web 僅在查詢成功且清單空白時開放開始詢問，以 event_id 的 SHA-256 建立穩定的 Web feedback_id，更正仍用原 ID 和最新版本。
+
+| C 設定 | 實際路徑 | 方法 |
+| --- | --- | --- |
+| A_INDOOR_PATH | /api/measurements/latest | GET，可回 null |
+| A_HISTORY_PATH | /api/measurements/history | GET，room_id、from、to |
+| A_STATE_PATH | /api/device-state | GET |
+| A_FEEDBACK_LIST_PATH、A_FEEDBACK_CREATE_PATH | /api/feedback | GET、POST |
+| A_FEEDBACK_ITEM_PATH | /api/feedback/{id} | GET、PUT |
+| A_FEEDBACK_HISTORY_PATH | /api/feedback/{id}/history | GET |
+| B_WEATHER_PATH | /api/v1/weather | GET |
+| B_ADVICE_PATH | /api/v1/advice | POST |
+| B_EVENTS_PATH | /api/v1/events | GET，room_id 與選填的 since_hours |
+| B_EVENT_PATH | /api/v1/events/{id} | GET |
+
+單筆路徑的 {id} 由 C 代入。A 回饋需要 A_EVENTS_DB。A 量測超過 120 秒標記過期，C 保留此旗標並另檢查 STALE_MINUTES。B_EVENTS_SINCE_HOURS 留空沿用 B 預設 24 小時，接受大於 0 且不超過 720 的小時數。B 用完整行政區名稱，例如臺中市西區。實際規則使用 DK-01 等編號，未命中時 rule_ids 可以是空陣列。下方 OUT-RAIN 等為 Mock 示例。
+
 ### 聊天範例
 
-正式交接組態的 GET /api/system/status 為 `{"data_mode":"mock","agent_mode":"gemini","model":"gemini-3.5-flash-lite"}`。此處為服務設定；每一題仍須讀取 POST /api/chat 的 agent_mode、status 與 agent_error，才能判定該次是否完成 Gemini 回合或降級。
+舊版 Mock 組態的 GET /api/system/status 為 `{"data_mode":"mock","agent_mode":"gemini","model":"gemini-3.5-flash-lite"}`。此處為服務設定；每一題仍須讀取 POST /api/chat 的 agent_mode、status 與 agent_error，才能判定該次是否完成 Gemini 回合或降級。
 
 tools_used 記錄後端執行的工具與延遲。規則工具可能再查量測、預報或設備狀態，命中同一回合快取時不會再產生執行紀錄。Gemini 的直接選擇另由診斷日誌記錄。降級回覆可能同時包含先前嘗試與模板的工具執行紀錄。
 
@@ -64,9 +83,9 @@ POST 只建立 pending，nullable 回覆欄位可省略。PUT 以查到的版本
 | A_FEEDBACK_LIST_PATH | GET event_id | Feedback[] |
 | A_FEEDBACK_HISTORY_PATH | GET，{id} 代入 feedback_id | 依序 Feedback[] |
 
-Measurement 必含 schema_version、measurement_id、room_id、device_id、measured_at、received_at、temperature_c、relative_humidity_pct、quality_flag、is_stale。A 的品質旗標與新鮮度獨立。State 是 C 需要的包裝，範例 `{"room_id":"room-01","state":"unknown","operation":null,"valid_until":null}`。若 A 只提供 operation_logs，請在 RealProvider.device_state 轉換。確認資料須有同房間的 operation_id、room_id、operation_at、observation_end_at、operation_label、action、recorded_at。只有曾操作的回饋無法推出目前開關狀態。
+Measurement 必含 schema_version、measurement_id、room_id、device_id、measured_at、received_at、temperature_c、relative_humidity_pct、quality_flag、is_stale。A 的品質旗標與新鮮度獨立。State 是 C 需要的包裝，範例 `{"room_id":"room-01","state":"unknown","operation":null,"valid_until":null}`。此版 A 固定回 unknown，不推論即時開關。確認資料須有同房間的 operation_id、room_id、operation_at、observation_end_at、operation_label、action、recorded_at。只有曾操作的回饋無法推出目前開關狀態。
 
-### B Adapter（provisional）
+### B Adapter
 
 | 設定名稱 | 輸入 | 輸出 |
 | --- | --- | --- |
@@ -87,4 +106,4 @@ Weather 範例：
 {"recommendation":"建議攜帶雨具。","rule_ids":["OUT-RAIN"],"evidence":[],"limitations":["示範規則"],"status":"ok","rule_version":"demo-1"}
 ```
 
-evidence 元素為 source、detail、at、until。事件的 event_id、room_id、start_at、end_at、detected_at、features、quality_flag、event_version 沿用 A v1；temperature_delta_c 和 relative_humidity_delta_pct_points 為示例特徵。B 產生事件並交由 A 保存，C 的 EventProvider 可指向 B 的查詢入口或經 Adapter 改接 A 的已保存事件。工具只有讀取權限。
+evidence 元素為 source、detail、at、until。事件的 event_id、room_id、start_at、end_at、detected_at、features、quality_flag、event_version 沿用 A v1；temperature_delta_c 和 relative_humidity_delta_pct_points 為示例特徵。C 從 B 讀候選，回饋由 A 以已保存的 event_id 接受。要啟用回饋，B 必須先同步該事件至 A。工具只有讀取權限。

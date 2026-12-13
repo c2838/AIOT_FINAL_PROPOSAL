@@ -13,7 +13,7 @@ from app.models import Chat
 from app.services.runtime import Runtime
 
 
-def exercise(tmp_path, statuses, *, model_parts=None, google_message="test error"):
+def exercise(tmp_path, statuses, *, model_parts=None, google_message="test error", final_text=None):
     requests = []
     if model_parts is None:
         model_parts = [{"functionCall": {"name": "get_lifestyle_advice", "args": {"intent": "indoor"}}}]
@@ -46,7 +46,7 @@ def exercise(tmp_path, statuses, *, model_parts=None, google_message="test error
                 if reply["name"] == "get_indoor_readings":
                     assert reply["response"]["result"]["room_id"] == "room-01"
             answer = next(r["response"]["approved_answer"] for r in replies if r["name"] == "get_lifestyle_advice")
-            parts = [{"text": answer}]
+            parts = [{"text": final_text or answer}]
         else:
             parts = model_parts
         return httpx.Response(200, json={"candidates": [{"content": {"role": "model", "parts": parts}}]})
@@ -104,3 +104,23 @@ def test_second_request_400_reports_safe_context(tmp_path, caplog):
     for token in ("HTTP 400", "INVALID_ARGUMENT", "第 2 次", "role", "functionResponse"):
         assert token in result["agent_error"]
     assert "private-marker" not in result["agent_error"] + caplog.text
+
+
+def test_reject_unverified_answer(tmp_path):
+    r = exercise(tmp_path, [200, 200], final_text="模型自行添加的設備操作")
+    assert r["agent_mode"] == "template" and "核對" in r["agent_error"]
+    assert "自行添加" not in r["answer"] and r["rule_ids"] == ["RH-65"]
+
+
+def test_deadline_discards_late_response(tmp_path):
+    with patch("app.agent.gemini.monotonic", side_effect=[0, 0, 1, 1, 46]):
+        r = exercise(tmp_path, [200, 200])
+    assert r["agent_mode"] == "template" and "逾時" in r["agent_error"]
+    assert r["status"] == "ok" and r["evidence"] and r["rule_ids"] == ["RH-65"]
+
+
+def test_wrong_tool_intent(tmp_path):
+    parts = [{"functionCall": {"name": "get_lifestyle_advice", "args": {"intent": "outing"}}}]
+    r = exercise(tmp_path, [200], model_parts=parts)
+    assert r["agent_mode"] == "template" and "意圖" in r["agent_error"]
+    assert r["intent"] == "indoor"
