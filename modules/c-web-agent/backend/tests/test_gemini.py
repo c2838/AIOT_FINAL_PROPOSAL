@@ -1,3 +1,4 @@
+import os
 import unittest
 from tempfile import TemporaryDirectory
 from pathlib import Path
@@ -7,7 +8,7 @@ from app.models import Chat
 
 
 class GeminiLive(unittest.TestCase):
-    @unittest.skipUnless(Settings.load().gemini_api_key.get_secret_value(),"未設定 GEMINI_API_KEY，略過 Live Function Calling")
+    @unittest.skipUnless(os.environ.get("RUN_GEMINI_LIVE") == "1" and Settings.load().gemini_api_key.get_secret_value(),"需 RUN_GEMINI_LIVE=1 及 GEMINI_API_KEY")
     def test_live_tool_call(self):
         with TemporaryDirectory() as tmp:
             cfg=Settings.load().model_copy(update={"data_mode":"mock","agent_mode":"gemini","mock_db":Path(tmp)/"db"})
