@@ -3,7 +3,17 @@ import logging
 from app.agent.context import Sessions, resolve
 from app.agent.gemini import generate, AgentFailure
 from app.agent.tools import ToolRun
-from app.models import ChatResult
+from app.models.chat import ChatResponse
+
+
+UNKNOWN_ANSWER = """我目前無法辨識你想詢問的情境。我可以協助你：
+
+1. 查看室內溫濕度，提供設備使用建議
+2. 查詢外出天氣與攜傘建議
+3. 評估室內或戶外曬衣條件
+4. 查看候選事件、設備狀態與操作回饋
+
+請換個方式描述你的問題，例如「明天下午去臺中市西區需要帶傘嗎？」"""
 
 
 class Agent:
@@ -16,6 +26,11 @@ class Agent:
         key = (req.session_id, req.room_id, req.scenario)
         history = self.sessions.previous(key)
         intent, q = resolve(req, history)
+        if intent == "unknown":
+            # A local clarification must not reach the model, tools, or future model history.
+            return ChatResponse(intent="unknown", status="clarify", answer=UNKNOWN_ANSWER,
+                                agent_mode="template", data_mode=self.cfg.data_mode,
+                                latency_ms=round((monotonic() - start) * 1000))
         run = ToolRun(self.provider, self.cfg, q)
         mode, error = self.cfg.active_agent, None
         if mode == "gemini":
@@ -43,7 +58,7 @@ class Agent:
         self.sessions.remember(key, {"question":req.message, "answer":result.recommendation[:600],
             "intent":intent, "location":q.location_id, "target":q.target_time,
             "location_filter":req.location_id, "time_filter":req.target_time})
-        msg = ChatResult(intent=intent, status=result.status, answer=result.recommendation, evidence=run.evidence,
+        msg = ChatResponse(intent=intent, status=result.status, answer=result.recommendation, evidence=run.evidence,
             tools_used=run.traces, limitations=result.limitations, rule_ids=result.rule_ids, rule_version=result.rule_version,
             agent_mode=mode, data_mode=self.cfg.data_mode, agent_error=error, latency_ms=round((monotonic()-start)*1000))
         logging.getLogger("uvicorn.error").info("chat intent=%s status=%s mode=%s ms=%d tools=%s", intent, msg.status,
