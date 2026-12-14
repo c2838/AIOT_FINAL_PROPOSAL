@@ -1,0 +1,62 @@
+{
+  "request": {
+    "POST": "/api/v1/advice",
+    "json": {
+      "intent": "indoor",
+      "indoor": {
+        "schema_version": 1,
+        "measurement_id": "sensor-01:boot-t:239",
+        "room_id": "room-01",
+        "device_id": "sensor-01",
+        "measured_at": "2026-12-02T03:59:30.000Z",
+        "received_at": "2026-12-02T03:59:30.200Z",
+        "temperature_c": 28.6,
+        "relative_humidity_pct": 66.0,
+        "quality_flag": "ok",
+        "is_stale": false
+      },
+      "weather": null,
+      "device_state": {
+        "room_id": "room-01",
+        "state": "unknown",
+        "operation": null,
+        "valid_until": null
+      },
+      "preferences": null
+    }
+  },
+  "status_code": 200,
+  "response": {
+    "recommendation": "室內濕度 66%，達 60% 參考值，可考慮使用除濕機或加強通風。目前無法確認除濕機狀態。 室內溫度 28.6 °C，達 28 °C，若覺得悶熱可考慮使用冷氣或電扇。",
+    "rule_ids": [
+      "DK-01",
+      "DK-03"
+    ],
+    "evidence": [
+      {
+        "source": "B 趨勢分析（室內量測）",
+        "detail": "近 30 分鐘溫度變化 +0.00 °C，相對濕度變化 +0.00 個百分點。",
+        "at": "2026-12-02T03:29:30.000Z",
+        "until": "2026-12-02T03:59:30.000Z"
+      },
+      {
+        "source": "B 規則 DK-01（rules/1.1.0）",
+        "detail": "室內濕度偏高；門檻 relative_humidity_pct=60；依據：US EPA《A Brief Guide to Mold, Moisture and Your Home》[7]。",
+        "at": null,
+        "until": null
+      },
+      {
+        "source": "B 規則 DK-03（rules/1.1.0）",
+        "detail": "室內偏熱；門檻 temperature_c=28；依據：團隊預設；熱舒適受多項因素影響 [4][6]。",
+        "at": null,
+        "until": null
+      }
+    ],
+    "limitations": [
+      "60% 為室內濕度參考值，不是舒適度或黴菌問題的診斷。",
+      "未量測風速、輻射、衣著與活動量；28 °C 為團隊預設，可依個人偏好調整。"
+    ],
+    "status": "ok",
+    "rule_version": "rules/1.1.0"
+  }
+}

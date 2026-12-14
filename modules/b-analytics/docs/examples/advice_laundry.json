@@ -1,0 +1,69 @@
+{
+  "request": {
+    "POST": "/api/v1/advice",
+    "json": {
+      "intent": "laundry",
+      "indoor": {
+        "schema_version": 1,
+        "measurement_id": "sensor-01:boot-t:239",
+        "room_id": "room-01",
+        "device_id": "sensor-01",
+        "measured_at": "2026-12-02T03:59:30.000Z",
+        "received_at": "2026-12-02T03:59:30.200Z",
+        "temperature_c": 23.0,
+        "relative_humidity_pct": 61.25,
+        "quality_flag": "ok",
+        "is_stale": false
+      },
+      "weather": {
+        "location_id": "臺中市南區",
+        "district": "臺中市南區",
+        "fetched_at": "2026-12-03T22:24:22.943Z",
+        "published_at": null,
+        "valid_from": "2026-11-19T07:00:00.000Z",
+        "valid_to": "2026-11-19T10:00:00.000Z",
+        "temperature_c": 25.0,
+        "relative_humidity_pct": 64.0,
+        "precipitation_probability_pct": 40.0,
+        "source": "中央氣象署 F-D0047-073 鄉鎮天氣預報（未來3天逐3小時）",
+        "status": "ok"
+      },
+      "device_state": null,
+      "preferences": null
+    }
+  },
+  "status_code": 200,
+  "response": {
+    "recommendation": "曬衣時段降雨機率 40%，不建議戶外曬衣。 室內濕度 61%，室內晾衣條件尚可，保持通風。 預報戶外相對濕度約 64%。",
+    "rule_ids": [
+      "DK-04",
+      "DK-05"
+    ],
+    "evidence": [
+      {
+        "source": "B 趨勢分析（室內量測）",
+        "detail": "近 30 分鐘溫度變化 +0.00 °C，相對濕度變化 +0.00 個百分點。",
+        "at": "2026-12-02T03:29:30.000Z",
+        "until": "2026-12-02T03:59:30.000Z"
+      },
+      {
+        "source": "B 規則 DK-04（rules/1.1.0）",
+        "detail": "目的地／時段可能降雨；門檻 pop_pct=30、pop_pct_high=70；依據：中央氣象署鄉鎮預報 3 小時降雨機率 [9][10]；門檻為團隊預設。",
+        "at": null,
+        "until": null
+      },
+      {
+        "source": "B 規則 DK-05（rules/1.1.0）",
+        "detail": "室內晾衣條件；門檻 relative_humidity_pct=70；依據：團隊預設（參考 [7] 的室內濕度建議）。",
+        "at": null,
+        "until": null
+      }
+    ],
+    "limitations": [
+      "降雨機率是預報，不等於實際會下雨；鄉鎮預報代表點為區公所，與實際位置可能不同。",
+      "不預測乾燥時間；衣物材質、厚度與通風都會影響結果。"
+    ],
+    "status": "ok",
+    "rule_version": "rules/1.1.0"
+  }
+}

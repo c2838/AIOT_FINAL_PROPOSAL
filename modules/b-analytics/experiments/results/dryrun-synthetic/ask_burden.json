@@ -1,0 +1,21 @@
+{
+  "n_runs": 57,
+  "monitored_hours": 336.0,
+  "baseline": {
+    "n_asks": 57,
+    "n_events_asked": 46,
+    "asks_per_hour": 0.17,
+    "duplicate_ask_rate": 0.193,
+    "reply_rate_actual": 0.761
+  },
+  "merged_cooldown": {
+    "n_asks": 46,
+    "n_events_asked": 46,
+    "asks_per_hour": 0.137,
+    "duplicate_ask_rate": 0.0,
+    "reply_rate_actual": 0.761,
+    "n_suppressed_by_cooldown": 0,
+    "cooldown_min": 30.0
+  },
+  "note": "回覆率只用實際回覆（confirmed／uncertain）計算；實際只部署一種詢問方式時，另一種的回覆率不可觀察。"
+}
