@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | GET /api/health | 無 | {"status":"ok"} |
 | GET /api/system/status | 無 | {"data_mode":"mock","agent_mode":"template","model":null} |
-| POST /api/chat | 下方 Chat | ChatResult |
+| POST /api/chat | 下方 Chat | ChatResponse |
 | GET /api/indoor/latest | room_id；選填 scenario | A Measurement。查無資料 404 |
 | GET /api/indoor/history | room_id；選填 from、to、scenario | Measurement[]，半開區間，預設近一小時、最多一天 |
 | GET /api/weather/forecast | location_id、target_time；選填 scenario | Weather，有效區間為 [valid_from, valid_to) |
@@ -22,7 +22,7 @@
 
 ### 整合設定
 
-FastAPI 的 /api/system/status 另含 source_label 及 events_since_hours（null 表示未覆寫）。單題來源以 ChatResult 為準。Real 只表示 HTTP，合成或回放時 evidence 與 limitations 會附來源說明。API 仍接受同一事件的多筆歷史詢問。Web 僅在查詢成功且清單空白時開放開始詢問，以 event_id 的 SHA-256 建立穩定的 Web feedback_id，更正仍用原 ID 和最新版本。
+FastAPI 的 /api/system/status 另含 source_label 及 events_since_hours（null 表示未覆寫）。單題來源以 ChatResponse 為準。Real 只表示 HTTP，合成或回放時 evidence 與 limitations 會附來源說明。API 仍接受同一事件的多筆歷史詢問。Web 僅在查詢成功且清單空白時開放開始詢問，以 event_id 的 SHA-256 建立穩定的 Web feedback_id，更正仍用原 ID 和最新版本。
 
 | C 設定 | 實際路徑 | 方法 |
 | --- | --- | --- |
@@ -53,7 +53,19 @@ tools_used 記錄後端執行的工具與延遲。規則工具可能再查量測
 {"intent":"outing","status":"ok","answer":"這個時段可以安排外出，建議攜帶折傘。","evidence":[{"source":"模擬資料 · 行政區預報","detail":"臺中市西區 · 氣溫 26 °C，降雨機率 30%，相對濕度 未提供。","at":"2026-11-22T06:00:00.000Z","until":"2026-11-22T09:00:00.000Z"}],"tools_used":[{"name":"get_weather_forecast","status":"ok","latency_ms":1},{"name":"get_lifestyle_advice","status":"ok","latency_ms":2}],"limitations":["示範規則；實際門檻待 B 模組確認。"],"rule_ids":["OUT-RAIN"],"rule_version":"demo-1","data_mode":"mock","agent_mode":"template","agent_error":null,"latency_ms":3}
 ```
 
-session_id 必填，message 1–600 字元。intent 為 indoor、outing、laundry、events 或 state。資料狀態為 ok、missing、stale、invalid、upstream_error 或 clarify。聊天的澄清與可預期的來源失敗回 200，答案攜帶狀態；直接查詢來源失敗回 502 或設定缺漏回 503。輸入不合法回 422。錯誤通用形狀為 `{"error":{"code":"version_conflict","message":"回覆已有新版本，請重新查詢後更正。"}}`。可選 scenario 為 normal、stale、missing、invalid、offline、weather_error，僅 Mock Adapter 使用。
+session_id 必填，message 1–600 字元。聊天回應的 intent 為 indoor、outing、laundry、events、state 或 unknown。資料狀態為 ok、missing、stale、invalid、upstream_error 或 clarify。聊天的澄清與可預期的來源失敗回 200，答案攜帶狀態；直接查詢來源失敗回 502 或設定缺漏回 503。輸入不合法回 422。錯誤通用形狀為 `{"error":{"code":"version_conflict","message":"回覆已有新版本，請重新查詢後更正。"}}`。可選 scenario 為 normal、stale、missing、invalid、offline、weather_error，僅 Mock Adapter 使用。
+
+### 無法辨識與缺少條件
+
+`POST /api/chat` 的 C 端回應模型為 `ChatResponse`。只有聊天輸出擴充 `unknown`，A/B 共用資料型別與 Gemini 工具可接受的意圖維持原值。
+
+| 情況 | intent | status | 處理 |
+| --- | --- | --- | --- |
+| 首輪或外出後輸入「對酒當歌，人生幾何」 | unknown | clarify | HTTP 200，本機提示支援的服務並請使用者換個方式提問 |
+| 「明天下午會下雨嗎？」且無地點 | outing | clarify | 保留外出意圖及時間，等待補充行政區 |
+| 已查外出後輸入「那晚上呢？」 | outing | 依資料結果 | 保留行政區和日期，改為臺灣時間 19 時 |
+
+`unknown` 固定回傳 `agent_mode="template"`、`agent_error=null`、`rule_version=null`。`evidence`、`tools_used`、`rule_ids` 與 `limitations` 都是空陣列。`data_mode` 保留系統設定，無論 mock 或 real，本題都不會進入工具或 Gemini 流程。這是本機澄清，沒有發生模型降級。原始輸入及澄清文字不寫入會話歷史。
 
 ### 事件詢問與回覆範例
 

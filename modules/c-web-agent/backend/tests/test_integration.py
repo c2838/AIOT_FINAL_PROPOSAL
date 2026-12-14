@@ -90,6 +90,11 @@ def test_real_http_stack():
         info = health(client, cfg, c, "template")
         isolated_checks(client, c, info, True)
         chats(client, c, "template", True)
+        unrelated = client.post(c + "/api/chat", json={"session_id": "poem", "message": "對酒當歌，人生幾何"})
+        unrelated.raise_for_status()
+        body = unrelated.json()
+        assert (body["data_mode"], body["intent"], body["status"]) == ("real", "unknown", "clarify")
+        assert not body["tools_used"] and not body["evidence"] and not body["rule_ids"]
         chat = client.post(c + "/api/chat", json={"session_id":"old","message":"房間濕度","room_id":"room-02"}).json()
         assert chat["status"] == "stale" and not chat["rule_ids"]
         assert "已過期" in chat["evidence"][0]["source"]

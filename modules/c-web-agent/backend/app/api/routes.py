@@ -1,7 +1,8 @@
 from datetime import timedelta
 from fastapi import APIRouter, Query as Param
-from app.models import (Ask, Chat, ChatResult, ErrorEnvelope, Event, Feedback, Health,
+from app.models import (Ask, Chat, ErrorEnvelope, Event, Feedback, Health,
     Id, Measurement, Query, Reply, Scenario, SystemStatus, Time, Weather, now)
+from app.models.chat import ChatResponse
 from app.providers.interfaces import Problem
 from app.services.queries import forecast, reading
 
@@ -27,7 +28,7 @@ def routes(rt):
             model=rt.cfg.gemini_model if rt.cfg.active_agent == "gemini" else None)
 
     @router.post("/chat")
-    def chat(data: Chat) -> ChatResult:
+    def chat(data: Chat) -> ChatResponse:
         return rt.agent.chat(data)
 
     @router.get("/indoor/latest")

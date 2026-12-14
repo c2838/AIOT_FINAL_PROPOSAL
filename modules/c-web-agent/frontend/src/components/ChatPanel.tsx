@@ -23,8 +23,11 @@ export function ChatPanel({filters,system}:{filters:Filters;system:System|null})
   return <section className="panel chat" id="assistant"><div className="section-title"><span className="tile"><Icon name="bot"/></span><div><small className="panel-label">AI 工作區</small><h2>生活建議助理</h2></div><span className="badge model">{system?system.agent_mode==='gemini'?'設定 · Gemini':'設定 · 模板':'未連線'}</span></div>
     <div ref={log} className="conversation" aria-live="polite">{!turns.length&&<div className="welcome"><div className="bot-symbol"><Icon name="bot"/></div><h3>想了解哪一種生活情境？</h3><p>選擇下方情境，或直接輸入你的問題。</p></div>}
     {turns.map(({question,answer:a,error,source},i)=><article key={i}><p className="bubble user">{question}</p>
-      {a&&<><div className="reply-meta"><span className={a.data_mode==='mock'?'badge mock':'badge'}>{a.data_mode==='mock'?'模擬資料':source??'A/B API'}</span> {a.agent_mode==='gemini'?'本題 · Gemini':a.agent_error?'本題 · 模板降級':'本題 · 模板'} · {label(a.status)}</div>
-      <p className="bubble bot"><b className="answer-label">建議</b>{a.answer}</p>{a.agent_error&&<p className="notice">{a.agent_error}</p>}
+      {a?.intent==='unknown'?<>
+        <div className="reply-meta"><span className="badge">無法辨識</span> 本題未查詢資料或呼叫 Gemini</div>
+        <p className="bubble bot"><b className="answer-label">請補充問題</b>{a.answer}</p>
+      </>:a&&<><div className="reply-meta"><span className={a.data_mode==='mock'?'badge mock':'badge'}>{a.data_mode==='mock'?'模擬資料':source??'A/B API'}</span> {a.agent_mode==='gemini'?'本題 · Gemini':a.agent_error?'本題 · 模板降級':'本題 · 模板'} · {label(a.status)}</div>
+      <p className="bubble bot"><b className="answer-label">{a.status==='clarify'?'請補充查詢條件':'建議'}</b>{a.answer}</p>{a.agent_error&&<p className="notice">{a.agent_error}</p>}
       <details open={i===turns.length-1}><summary>資料證據與規則</summary><div className="evidence">
         {a.evidence.map((e,j)=><p key={j}><b>{e.source}</b><br/>{e.detail}<br/><small>{e.at?stamp(e.at):'無確認時間'}{e.until?' 至 '+stamp(e.until):''}</small></p>)}
         {a.rule_version&&a.rule_version!=='—'&&<p>規則 {a.rule_ids.join('、')||'無命中編號'} · {a.rule_version}</p>}
