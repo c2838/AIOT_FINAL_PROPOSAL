@@ -34,6 +34,10 @@ class RealProvider:
                     raise ValueError("response size")
                 return TypeAdapter(schema).validate_json(data)
         except HTTPError as exc:
+            if exc.code == 409 and key.startswith("A_FEEDBACK"):
+                raise Problem("version_conflict", "回覆已有新版本，請重新查詢後再更正。", 409) from None
+            if exc.code == 404 and key == "A_FEEDBACK_CREATE_PATH":
+                raise Problem("missing", "A 尚未保存此事件，請檢查事件同步與回饋路由。", 404) from None
             code = {404: "missing", 409: "version_conflict", 422: "invalid"}.get(exc.code)
             raise Problem(code or "upstream_error", f"{key} 回傳 HTTP {exc.code}。", exc.code if code else 502) from None
         except (TimeoutError, URLError, OSError, HTTPException, ValueError, ValidationError) as exc:
@@ -58,7 +62,13 @@ class RealProvider:
         return self.call("B_ADVICE_PATH", Advice, method="POST", body=body)
 
     def events(self, room_id):
-        return self.call("B_EVENTS_PATH", list[Event], params={"room_id": room_id})
+        params = {"room_id": room_id}
+        if self.settings.b_events_since_hours is not None:
+            params["since_hours"] = f"{self.settings.b_events_since_hours:g}"
+        events = self.call("B_EVENTS_PATH", list[Event], params=params)
+        if any(e.room_id != room_id for e in events):
+            raise Problem("invalid", "候選事件的房間不符。")
+        return events
 
     def event(self, event_id):
         return self.call("B_EVENT_PATH", Event, item=event_id)
@@ -73,7 +83,10 @@ class RealProvider:
         return self.call("A_FEEDBACK_ITEM_PATH", Feedback, item=fid)
 
     def feedback_list(self, event_id):
-        return self.call("A_FEEDBACK_LIST_PATH", list[Feedback], params={"event_id": event_id})
+        rows = self.call("A_FEEDBACK_LIST_PATH", list[Feedback], params={"event_id": event_id})
+        if any(row.event_id != event_id for row in rows):
+            raise Problem("invalid", "回饋紀錄的事件不符。")
+        return rows
 
     def revisions(self, fid):
         return self.call("A_FEEDBACK_HISTORY_PATH", list[Feedback], item=fid)
