@@ -64,10 +64,14 @@ def make_a(folder):
         ))
         db.execute("INSERT INTO measurements VALUES (?,?,?,?,?,?,?,?,?)",
                    (1, "old", "room-02", "fixture-sensor", utc_string(start), utc_string(start), 27, 65, "ok"))
+    return make_measurement_api(path, folder / "events.sqlite")
+
+
+def make_measurement_api(path, event_file):
     # Both A and C are named app. Import A's factory by file under a private name.
     spec = importlib.util.spec_from_file_location("demo_a", A / "app.py")
     module = importlib.util.module_from_spec(spec)
-    with patch.dict(os.environ, A_MEASUREMENTS_DB=str(path), A_EVENTS_DB=str(folder / "events.sqlite")):
+    with patch.dict(os.environ, A_MEASUREMENTS_DB=str(path), A_EVENTS_DB=str(event_file)):
         spec.loader.exec_module(module)
         return module.create_app()
 

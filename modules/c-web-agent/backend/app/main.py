@@ -3,12 +3,12 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
-from app.api.routes import routes
+from app.api.routes import ReplayInfo, routes
 from app.providers.interfaces import Problem
 from app.services.runtime import Runtime
 
 
-def create_app(settings=None):
+def create_app(settings=None, *, replay: ReplayInfo | None = None):
     rt = Runtime(settings)
     app = FastAPI(title="居家環境與外出建議代理人", version="1.0.0")
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -40,7 +40,7 @@ def create_app(settings=None):
     async def unexpected(request, exc):
         return error(500, "internal_error", "服務暫時無法完成請求。")
 
-    app.include_router(routes(rt))
+    app.include_router(routes(rt, replay=replay))
     return app
 
 

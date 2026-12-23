@@ -122,7 +122,7 @@ function ResponseEditor({row,update}:{row:Feedback;update:Save}){
   </div>
 }
 
-export function Events({items,error}:{items:Candidate[];error:string}){
+export function Events({items,error,featuredEventId}:{items:Candidate[];error:string;featuredEventId?:string}){
   const [ledger,setLedger]=useState<Record<string,Ledger>>({})
   // An older GET may finish after a successful save. Never replace a newer version or forget a known ID.
   function merge(id:string,incoming:Feedback[]){
@@ -143,6 +143,7 @@ export function Events({items,error}:{items:Candidate[];error:string}){
     for(const row of cards){
       const section=row&&answered(row)?history:pending
       section.push(<article key={JSON.stringify([id,row?.feedback_id])} className="event-card">
+        {id===featuredEventId&&<p className="muted">歷史實測事件範例 · 此處回覆用於展示</p>}
         <EventInfo item={item}/>
         {!rows&&!entry?.error&&<p>查詢中…</p>}
         {entry?.error&&<p className="notice" role="alert">{entry.error}</p>}

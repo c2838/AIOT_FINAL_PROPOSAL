@@ -34,6 +34,8 @@ export default function Dashboard(){
     void load();return ()=>{alive=false}
   },[seq,f.room,f.scenario])
   function update<K extends keyof Filters>(key:K,value:Filters[K]){if(key==='room')setEvents([]);set(prev=>({...prev,[key]:value}))}
+  const replay=sys?.replay
+  const availableRooms=replay?rooms.slice(0,1):rooms
   const room=rooms.find(([id])=>id===f.room)?.[1]??f.room
   return <><header className="navbar"><div className="nav-inner"><div className="brand"><span className="brandmark"><Icon name="home"/></span>居家環境觀測站</div>
     <nav aria-label="主導覽"><a href="#overview">環境總覽</a><a href="#assistant">生活建議</a><a href="#events">事件回饋</a></nav>
@@ -43,13 +45,14 @@ export default function Dashboard(){
     <section id="overview" aria-label="室內環境" className="monitor">
     {(['temperature_c','relative_humidity_pct'] as const).map((k,i)=><article key={k} className={'card metric metric-'+i}><div className="metric-title"><span className="tile"><Icon name={i?'drop':'temp'}/></span><h2>{i?'相對濕度':'室內溫度'}</h2></div>
     <p className="reading">{indoor?.[k]??'—'}<small>{i?'%':'°C'}</small></p><div className="metric-foot"><b>{room}</b><span>{indoor?.device_id??'等待量測'}</span></div></article>)}
-    <Trend rows={rows}/></section>
+    <Trend rows={rows} gapMs={replay?120000:undefined}/></section>
+    {replay&&<p className="notice">室內歷史實測回放。原始採集 {stamp(replay.source_start)} 至 {stamp(replay.source_end)}。趨勢時間已平移至展示時段，戶外預報依查詢時間取得。</p>}
     <div className="telemetry"><span><Icon name="signal"/>最近量測 <b>{stamp(indoor?.measured_at??null)}</b></span><span>品質 <b className={indoor?.quality_flag==='ok'?'good':'warn'}>{indoor?label(indoor.quality_flag):'無資料'}</b></span><span>時效 <b className={indoor&&!indoor.is_stale?'good':'warn'}>{indoor?(indoor.is_stale?'已過期 · 歷史資料':'查詢時未過期'):'未知'}</b></span>{sys?.data_mode==='mock'&&<small>量測、預報與事件均為模擬資料</small>}{sys?.data_mode==='real'&&<small>{sys.source_label} · 事件回查 {sys.events_since_hours?sys.events_since_hours+' 小時':'依 B 設定'}</small>}</div>
     {errors.map((err,i)=><p role="alert" className="notice" key={i}>{err}</p>)}
-    <section className="filters"><h2 className="filter-title"><Icon name="filter"/>查詢條件</h2><label>查詢房間<select value={f.room} onChange={e=>update('room',e.target.value)}>{rooms.map(([id,n])=><option key={id} value={id}>{n} · {id}</option>)}</select></label>
+    <section className="filters"><h2 className="filter-title"><Icon name="filter"/>查詢條件</h2><label>查詢房間<select value={f.room} onChange={e=>update('room',e.target.value)}>{availableRooms.map(([id,n])=><option key={id} value={id}>{n} · {id}</option>)}</select></label>
     <label>外出／曬衣行政區<input placeholder="例：臺中市西區" maxLength={100} value={f.location} onChange={e=>update('location',e.target.value)}/></label>
     <label>目標時間（臺灣）<input type="datetime-local" value={f.time} onChange={e=>update('time',e.target.value)}/></label>
     {sys?.data_mode==='mock'&&<label>模擬情境<select value={f.scenario} onChange={e=>update('scenario',e.target.value as Scenario)}>{Object.entries({normal:'正常量測',offline:'感測中斷',missing:'讀值缺漏',stale:'量測過期',invalid:'讀值超界',weather_error:'氣象來源失敗'}).map(([k,n])=><option key={k} value={k}>{n}</option>)}</select></label>}</section>
-    <div className="workbench"><ChatPanel key={[f.room,f.scenario,sys?.data_mode].join('/')} filters={f} system={sys}/><Events key={[f.room,sys?.data_mode,sys?.source_label].join('/')} items={events} error={eventErr}/></div>
+    <div className="workbench"><ChatPanel key={[f.room,f.scenario,sys?.data_mode].join('/')} filters={f} system={sys}/><Events key={[f.room,sys?.data_mode,sys?.source_label].join('/')} items={events} error={eventErr} featuredEventId={replay?.featured_event_id}/></div>
     <footer>居家環境與外出建議代理人<span>顯示時間採臺灣時間（UTC+8）</span></footer></main></>
 }

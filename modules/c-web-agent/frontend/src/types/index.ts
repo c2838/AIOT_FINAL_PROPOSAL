@@ -1,5 +1,6 @@
 export type Scenario = 'normal'|'stale'|'missing'|'invalid'|'offline'|'weather_error'
-export interface System {source_label?:string;events_since_hours?:number|null;data_mode:'mock'|'real';agent_mode:'gemini'|'template';model:string|null}
+export interface ReplayInfo {source_start:string;source_end:string;featured_event_id:string}
+export interface System {replay?:ReplayInfo;source_label?:string;events_since_hours?:number|null;data_mode:'mock'|'real';agent_mode:'gemini'|'template';model:string|null}
 export interface Reading {temperature_c:number|null;relative_humidity_pct:number|null;measured_at:string;quality_flag:string;is_stale:boolean;device_id:string;room_id:string}
 export interface Candidate {event_id:string;room_id:string;start_at:string;end_at:string|null;detected_at:string;features:Record<string,unknown>;quality_flag:string;event_version:number}
 export interface Feedback {feedback_id:string;event_id:string;asked_at:string;expires_at:string;replied_at:string|null;operation_at:string|null;operation_label:string|null;status:string;feedback_version:number;updated_at:string}

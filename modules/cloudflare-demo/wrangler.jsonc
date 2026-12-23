@@ -1,0 +1,23 @@
+{
+  "name": "aiot-final-proposal-demo",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-23",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../c-web-agent/frontend/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*"]
+  },
+  "vars": {},
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "aiot-final-proposal-demo",
+    "database_id": "00000000-0000-0000-0000-000000000000"
+  }],
+  "observability": {
+    "enabled": true,
+    "logs": {"enabled": true, "head_sampling_rate": 1},
+    "traces": {"enabled": true, "head_sampling_rate": 0.1}
+  }
+}

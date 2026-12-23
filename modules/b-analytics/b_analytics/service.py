@@ -104,7 +104,8 @@ class Worker:
 
 
 def create_app(settings: Settings | None = None, *, source=None, forecast: ForecastService | None = None,
-               store: EventStore | None = None, start_worker: bool = True) -> FastAPI:
+               store: EventStore | None = None, start_worker: bool = True,
+               featured_event_id: str | None = None) -> FastAPI:
     s = settings or Settings.load()
     source = source or make_source(s)
     forecast = forecast or ForecastService(s.cwa_api_key, s.data_path / "forecast_snapshots",
@@ -197,6 +198,11 @@ def create_app(settings: Settings | None = None, *, source=None, forecast: Forec
         cutoff = utcnow() - timedelta(hours=since_hours)
         items = [e for e in store.list(room_id, 1000)
                  if (parse(e["end_at"]) if e["end_at"] else utcnow()) >= cutoff]
+        # Demo 可保留一個歷史範例，讓訪客隨時能操作回饋，清單仍遵守原本的筆數上限。
+        if featured_event_id:
+            featured = store.get(featured_event_id)
+            if featured and featured["room_id"] == room_id:
+                items = [featured, *(e for e in items if e["event_id"] != featured_event_id)]
         return items[:limit]
 
     @app.get("/api/v1/events/{event_id}", response_model=Event)

@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {Reading,stamp} from '../types'
 const series=[{key:'temperature_c',unit:'°C',color:'#43dfc0'},{key:'relative_humidity_pct',unit:'%',color:'#75aaff'}] as const
-export function Trend({rows}:{rows:Reading[]}){
+export function Trend({rows,gapMs=300000}:{rows:Reading[];gapMs?:number}){
  const box=useRef<HTMLDivElement>(null),[width,size]=useState(500),[focus,setFocus]=useState<number|null>(null)
  useEffect(()=>{if(!box.current)return;const obs=new ResizeObserver(([entry])=>size(Math.max(120,entry.contentRect.width)));obs.observe(box.current);return ()=>obs.disconnect()},[])
  const start=Date.parse(rows[0]?.measured_at),end=Date.parse(rows.at(-1)?.measured_at??'')
@@ -17,7 +17,7 @@ export function Trend({rows}:{rows:Reading[]}){
  const lo=Math.floor(Math.min(...vals)),hi=Math.max(lo+1,Math.ceil(Math.max(...vals))),top=lane*58+8
  let prev=0
  const d=rows.map(r=>{const v=r[key],t=Date.parse(r.measured_at);if(r.quality_flag!=='ok'||v==null){prev=0;return ''}
- const cmd=!prev||t-prev>300000?'M':'L';prev=t;return cmd+x(r)+' '+(top+42-42*(v-lo)/(hi-lo))}).join(' ')
+ const cmd=!prev||t-prev>gapMs?'M':'L';prev=t;return cmd+x(r)+' '+(top+42-42*(v-lo)/(hi-lo))}).join(' ')
  return <g key={key}>{[hi,lo].map((v,i)=><g key={i}><text x="0" y={top+42*i+4} fill="#a9bacb" fontSize="10">{v}</text><path d={`M${left} ${top+i*42}H${right}`} stroke="#324255" strokeDasharray="3 5"/></g>)}<path d={d} stroke={color} fill="none" strokeLinejoin="round" strokeWidth="2"/></g>})}
  {selected&&<path d={`M${x(selected)} 0v118`} stroke="#adc0cf" strokeDasharray="3 3"/>}</svg>
  {selected&&<output className="chart-tip" style={{[x(selected)>width/2?'left':'right']:4}}>{stamp(selected.measured_at)}<br/>{selected.temperature_c??'—'} °C · {selected.relative_humidity_pct??'—'} % · {selected.quality_flag==='ok'?'有效':'品質異常'}</output>}

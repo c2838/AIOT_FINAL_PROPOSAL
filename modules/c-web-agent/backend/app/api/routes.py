@@ -1,5 +1,6 @@
 from datetime import timedelta
 from fastapi import APIRouter, Query as Param
+from pydantic import BaseModel
 from app.models import (Ask, Chat, ErrorEnvelope, Event, Feedback, Health,
     Id, Measurement, Query, Reply, Scenario, SystemStatus, Time, Weather, now)
 from app.models.chat import ChatResponse
@@ -7,12 +8,19 @@ from app.providers.interfaces import Problem
 from app.services.queries import forecast, reading
 
 
+class ReplayInfo(BaseModel):
+    source_start: Time
+    source_end: Time
+    featured_event_id: str
+
+
 class ServiceStatus(SystemStatus):
     source_label: str
     events_since_hours: float | None
+    replay: ReplayInfo | None = None
 
 
-def routes(rt):
+def routes(rt, *, replay: ReplayInfo | None = None):
     router = APIRouter(prefix="/api", responses={n:{"model":ErrorEnvelope} for n in (404, 409, 422, 502, 503)})
     p = rt.provider
 
@@ -20,9 +28,9 @@ def routes(rt):
     def health() -> Health:
         return Health()
 
-    @router.get("/system/status")
+    @router.get("/system/status", response_model_exclude_unset=True)
     def status() -> ServiceStatus:
-        return ServiceStatus(source_label=rt.cfg.source_label,
+        return ServiceStatus(**({"replay": replay} if replay else {}), source_label=rt.cfg.source_label,
             events_since_hours=rt.cfg.b_events_since_hours if rt.cfg.data_mode == "real" else None,
             data_mode=rt.cfg.data_mode, agent_mode=rt.cfg.active_agent,
             model=rt.cfg.gemini_model if rt.cfg.active_agent == "gemini" else None)
